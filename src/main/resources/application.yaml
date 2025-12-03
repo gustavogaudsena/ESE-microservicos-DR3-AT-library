@@ -7,3 +7,7 @@ spring:
     password:
   flyway:
     enabled: false
+
+credit:
+  service:
+    url: http://localhost:8082

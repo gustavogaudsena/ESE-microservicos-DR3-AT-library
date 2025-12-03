@@ -1,5 +1,6 @@
 package br.com.infnet.library.service;
 
+import br.com.infnet.library.client.CreditClient;
 import br.com.infnet.library.dto.CreateLoanRequest;
 import br.com.infnet.library.dto.CreateLoanResponse;
 import br.com.infnet.library.exception.BookNotAvailableException;
@@ -22,16 +23,17 @@ import java.util.UUID;
 public class LibraryService {
 
     private final LoanRepository loanRepository;
+    private final CreditClient creditClient;
 
     public Mono<CreateLoanResponse> createLoan(CreateLoanRequest dto) {
-        // Verificar se usuário tem créditos via openFeign
-
         return isBookAvailable(dto.getBookId())
                 .flatMap(available -> {
                     if (!available) {
                         return Mono.error(new BookNotAvailableException());
                     }
-
+                    return creditClient.useCredit(dto.getUserId());
+                })
+                .flatMap(creditResponse -> {
                     Loan newLoan = Loan.builder()
                             .userId(dto.getUserId())
                             .bookId(dto.getBookId())

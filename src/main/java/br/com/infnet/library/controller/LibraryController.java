@@ -19,7 +19,7 @@ public class LibraryController {
 
     private final LibraryService libraryService;
 
-    @GetMapping("/user/{userId}")
+    @GetMapping("/{userId}")
     @ResponseStatus(HttpStatus.OK)
     public Flux<Loan> getLoansByUserId(@PathVariable UUID userId) {
         return libraryService.getLoansByUserId(userId);
