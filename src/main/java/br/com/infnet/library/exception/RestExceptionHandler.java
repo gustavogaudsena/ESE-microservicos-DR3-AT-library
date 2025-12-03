@@ -10,8 +10,6 @@ import java.util.Map;
 @RestControllerAdvice
 public class RestExceptionHandler {
 
-
-
     @ExceptionHandler({NoCreditAvailableException.class, BookNotAvailableException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> handle(RuntimeException ex) {
