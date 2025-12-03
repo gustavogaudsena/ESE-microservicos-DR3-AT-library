@@ -26,8 +26,8 @@ public class Loan {
 
 
     public enum LoanStatus {
-        EXPIRED,
-        NORMAL,
+        ACTIVE,
+        OVERDUE,
         RETURNED;
     }
 }

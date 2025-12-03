@@ -8,9 +8,12 @@ import br.com.infnet.library.repository.LoanRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
 
 
 @Service
@@ -34,7 +37,7 @@ public class LibraryService {
                             .bookId(dto.getBookId())
                             .lendAt(Instant.now())
                             .dueDate(Instant.now().plusSeconds(7 * 24 * 60 * 60)) // 7 dias
-                            .status(Loan.LoanStatus.NORMAL)
+                            .status(Loan.LoanStatus.ACTIVE)
                             .build();
 
                     return loanRepository.save(newLoan);
@@ -42,10 +45,14 @@ public class LibraryService {
                 .map(this::toResponse);
     }
 
-    private Mono<Boolean> isBookAvailable(java.util.UUID bookId) {
-        return loanRepository.findByBookIdAndStatus(bookId, Loan.LoanStatus.NORMAL)
-                .map(loan -> false)  // Se encontrou empréstimo ativo, não está disponível
-                .defaultIfEmpty(true); // Se não encontrou, está disponível
+    private Mono<Boolean> isBookAvailable(UUID bookId) {
+        return loanRepository.findByBookIdAndStatus(bookId, Loan.LoanStatus.ACTIVE)
+                .map(loan -> false)
+                .defaultIfEmpty(true);
+    }
+
+    public Flux<Loan> getLoansByUserId(UUID userId) {
+        return loanRepository.findAllByUserId(userId);
     }
 
     private CreateLoanResponse toResponse(Loan loan) {
